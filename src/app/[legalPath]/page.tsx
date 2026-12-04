@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { marked } from 'marked';
+import { SITE_URL } from '@/lib/site';
 import documents from '../../../content/legal/manifest.json';
 import styles from './legal.module.css';
 
@@ -26,13 +27,14 @@ export async function generateMetadata({ params }: Props, parent: ResolvingMetad
     const document = getDocument(legalPath);
     const inherited = await parent;
     const title = `${document.title} | Wearless`;
+    const canonical = `${SITE_URL}${document.path}`;
     return {
         title,
-        alternates: { canonical: document.canonicalUrl },
+        alternates: { canonical },
         openGraph: {
             ...inherited.openGraph,
             title,
-            url: document.canonicalUrl,
+            url: canonical,
         },
         twitter: {
             card: 'summary_large_image',

@@ -85,4 +85,4 @@ const FAQSection = () => {
     );
 };
 
-export { FAQSection };
+export { FAQ_ITEMS, FAQSection };
