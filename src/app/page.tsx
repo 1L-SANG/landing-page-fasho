@@ -1,5 +1,6 @@
 'use client';
 
+import { JsonLd } from '@/components/common/JsonLd';
 import { LuminousOrbBackground } from '@/components/posts/luminous-orb-background';
 import { AuroraEdges } from '@/components/posts/aurora-edges';
 import { HeroSection } from '@/components/posts/hero-section';
@@ -9,7 +10,20 @@ import { HowItWorksSection } from '@/components/posts/how-it-works-section';
 import { TestimonialsSection } from '@/components/posts/testimonials-section';
 import { PricingSection } from '@/components/posts/pricing-section';
 import { ContactSection } from '@/components/posts/contact-section';
-import { FAQSection } from '@/components/posts/faq-section';
+import { FAQ_ITEMS, FAQSection } from '@/components/posts/faq-section';
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question.replaceAll('\u00a0', ' '),
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: (Array.isArray(answer) ? answer.join(' ') : answer).replaceAll('\u00a0', ' '),
+    },
+  })),
+};
 
 const HomePage = () => {
   return (
@@ -27,6 +41,7 @@ const HomePage = () => {
       {/* FAQ가 남은 의문을 푼 직후 최종 CTA(Contact)로 페이지를 끝낸다. */}
       <FAQSection />
       <ContactSection />
+      <JsonLd data={faqJsonLd} />
     </div>
   );
 };

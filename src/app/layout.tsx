@@ -1,11 +1,43 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/common/Header";
 import { Footer } from "@/components/common/Footer";
+import { JsonLd } from "@/components/common/JsonLd";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { APP_URL } from "@/lib/app-url";
+import { GOOGLE_SITE_VERIFICATION, NAVER_SITE_VERIFICATION, SITE_URL } from "@/lib/site";
+import company from "../../content/legal/company-info.json";
 import "./globals.css";
 
-const SITE_URL = 'https://www.wearless.kr';
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Wearless',
+  alternateName: '웨어리스',
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.svg`,
+  email: company.email,
+  legalName: company.name,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: company.address,
+    addressCountry: 'KR',
+  },
+  telephone: company.phone,
+  identifier: {
+    '@type': 'PropertyValue',
+    name: '사업자등록번호',
+    value: company.businessRegistrationNumber,
+  },
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Wearless',
+  alternateName: '웨어리스',
+  url: SITE_URL,
+  inLanguage: 'ko-KR',
+};
 
 export const metadata: Metadata = {
   title: "Wearless — 쇼핑몰 촬영의 새로운 기준",
@@ -15,6 +47,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,
   },
+  verification: GOOGLE_SITE_VERIFICATION || NAVER_SITE_VERIFICATION
+    ? {
+        google: GOOGLE_SITE_VERIFICATION || undefined,
+        other: NAVER_SITE_VERIFICATION
+          ? { 'naver-site-verification': NAVER_SITE_VERIFICATION }
+          : undefined,
+      }
+    : undefined,
   openGraph: {
     title: 'Wearless — 쇼핑몰 촬영의 새로운 기준',
     description: '스튜디오, 모델, 조명 없이. 제품 사진만 찍으세요. 쇼핑몰 셀러를 위한 AI 서비스.',
@@ -54,6 +94,8 @@ export default function RootLayout({
       <head>
         {/* 시작하기를 누르기 전에 앱 주소 연결(DNS, 보안 연결)을 미리 열어 첫 요청을 앞당긴다. */}
         <link rel="preconnect" href={APP_URL} />
+        <JsonLd data={organizationJsonLd} />
+        <JsonLd data={websiteJsonLd} />
         <script
           dangerouslySetInnerHTML={{
             __html: `(() => {
