@@ -1,6 +1,7 @@
 'use client';
 
 import { JsonLd } from '@/components/common/JsonLd';
+import { MaintenanceNotice } from '@/components/common/MaintenanceNotice';
 import { LuminousOrbBackground } from '@/components/posts/luminous-orb-background';
 import { AuroraEdges } from '@/components/posts/aurora-edges';
 import { HeroSection } from '@/components/posts/hero-section';
@@ -42,6 +43,8 @@ const HomePage = () => {
       <FAQSection />
       <ContactSection />
       <JsonLd data={faqJsonLd} />
+      {/* 2026-12-23 서버 점검 안내(12/23~12/25). 점검이 끝나면 이 줄과 import를 지운다. */}
+      <MaintenanceNotice />
     </div>
   );
 };
