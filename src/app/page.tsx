@@ -29,6 +29,8 @@ const faqJsonLd = {
 const HomePage = () => {
   return (
     <div data-landing-page className="relative min-h-screen">
+      {/* 2026-12-23 서버 점검 안내(12/23~12/25). 점검이 끝나면 이 줄과 import를 지운다. */}
+      <MaintenanceNotice />
       <LuminousOrbBackground />
       <AuroraEdges />
 
@@ -43,8 +45,6 @@ const HomePage = () => {
       <FAQSection />
       <ContactSection />
       <JsonLd data={faqJsonLd} />
-      {/* 2026-12-23 서버 점검 안내(12/23~12/25). 점검이 끝나면 이 줄과 import를 지운다. */}
-      <MaintenanceNotice />
     </div>
   );
 };

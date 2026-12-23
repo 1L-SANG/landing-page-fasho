@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
+  display: flex;
+  overflow-y: auto;
   padding: 24px;
   background: rgba(255, 255, 255, 0.45);
   -webkit-backdrop-filter: blur(14px) saturate(1.1);
@@ -19,6 +19,7 @@
 }
 
 .card {
+  margin: auto;
   width: min(100%, 400px);
   padding: 36px 28px 28px;
   border-radius: 28px;
@@ -70,6 +71,7 @@
 
 .title {
   margin: 0;
+  outline: none;
   font-size: 24px;
   font-weight: 700;
   line-height: 1.35;
