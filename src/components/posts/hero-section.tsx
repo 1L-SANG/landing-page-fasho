@@ -109,7 +109,7 @@ const HeroSection = () => {
                 </h1>
                 <p className={styles.subtitle}>
                     <b>500+명</b>의 패션 셀러가 <br />
-                    선택한 상세페이지 AI
+                    선택한 <b>상세페이지 AI</b>
                 </p>
                 <div className={styles.cta}>
                     {/* 스크립트가 준비되기 전에 눌러도 앱으로 가도록 실제 링크로 둔다. */}
@@ -130,17 +130,17 @@ const HeroSection = () => {
                     <div className={styles.marks} aria-hidden="true">
                         <div className={styles.who}>
                             {PROOF_LOGOS.map((logo) => (
-                                <Image key={logo} src={logo} alt="" width={32} height={32} />
+                                <Image key={logo} src={logo} alt="" width={36} height={36} />
                             ))}
                         </div>
                         <div className={styles.stars}>
                             {[0, 1, 2, 3].map((star) => (
-                                <Star key={star} size={16} strokeWidth={0} className="fill-[#FFB800]" />
+                                <Star key={star} size={18} strokeWidth={0} className="fill-[#FFB800]" />
                             ))}
-                            <span className="relative size-4">
-                                <Star size={16} strokeWidth={0} className="fill-[#E3E3E3]" />
+                            <span className="relative size-[18px]">
+                                <Star size={18} strokeWidth={0} className="fill-[#E3E3E3]" />
                                 <span className="absolute inset-y-0 left-0 w-[90%] overflow-hidden">
-                                    <Star size={16} strokeWidth={0} className="max-w-none fill-[#FFB800]" />
+                                    <Star size={18} strokeWidth={0} className="max-w-none fill-[#FFB800]" />
                                 </span>
                             </span>
                         </div>
