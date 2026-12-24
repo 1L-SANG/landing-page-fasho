@@ -163,27 +163,32 @@ const StoriesSection = () => {
             setStory((story) => (story.current === next ? story : { current: next, previous: prefersReducedMotion() ? null : story.current }));
         };
         const schedule = () => { if (frame === 0) frame = requestAnimationFrame(read); };
-        const handleQueryChange = () => {
-            setWide(query.matches);
-            schedule();
-        };
         const handleWheel = ({ deltaY }: WheelEvent) => {
             if (deltaY !== 0) wheel = { at: performance.now(), down: deltaY > 0 };
         };
         const releaseWheel = () => { wheel.at = -Infinity; };
+        // 창 크기가 바뀌면 자리의 기준도 바뀌므로 걸림을 풀고 새 자리에 맞춘다.
+        const handleResize = () => {
+            releaseWheel();
+            schedule();
+        };
+        const handleQueryChange = () => {
+            setWide(query.matches);
+            handleResize();
+        };
         handleQueryChange();
         window.addEventListener('wheel', handleWheel, { passive: true });
-        window.addEventListener('pointerdown', releaseWheel);
+        window.addEventListener('click', releaseWheel);
         window.addEventListener('keydown', releaseWheel);
         window.addEventListener('scroll', schedule, { passive: true });
-        window.addEventListener('resize', schedule);
+        window.addEventListener('resize', handleResize);
         query.addEventListener('change', handleQueryChange);
         return () => {
             window.removeEventListener('wheel', handleWheel);
-            window.removeEventListener('pointerdown', releaseWheel);
+            window.removeEventListener('click', releaseWheel);
             window.removeEventListener('keydown', releaseWheel);
             window.removeEventListener('scroll', schedule);
-            window.removeEventListener('resize', schedule);
+            window.removeEventListener('resize', handleResize);
             query.removeEventListener('change', handleQueryChange);
             cancelAnimationFrame(frame);
         };
