@@ -59,7 +59,7 @@ const ContactSection = () => {
                                 지금 바로 시작하세요
                             </h2>
                             <p className="mb-6 text-[16px] leading-[1.7] text-white/60 md:mb-8">
-                                사진 몇 장이면 첫 상세페이지가 나와요.
+                                사진 몇 장이면 <span className="inline-block">첫 상세페이지가 나와요.</span>
                                 <br />
                                 지금 무료로 만들어보세요.
                             </p>

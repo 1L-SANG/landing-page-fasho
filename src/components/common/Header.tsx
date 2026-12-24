@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef, useSyncExternalStore, type FocusEvent, type MouseEvent } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useState, useEffect, useRef, type FocusEvent, type MouseEvent } from 'react';
+import { Equal, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,7 +12,7 @@ import { useAuth } from '@/components/auth/auth-provider';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/components/ui/cn';
 
-// 데스크톱·모바일 메뉴가 같은 배열을 쓴다. 순서는 페이지의 섹션 순서와 같다('홈'은 로고가 맡는다).
+// 데스크톱·모바일 메뉴가 같은 배열을 쓴다('홈'은 로고가 맡는다).
 const NAV_LINKS = [
     { label: '주요 기능', id: 'features' },
     { label: '사용법', id: 'how-it-works' },
@@ -21,16 +21,14 @@ const NAV_LINKS = [
     { label: '문의하기', id: 'contact' },
 ] as const;
 
-// 새로고침으로 페이지 중간에 들어와도 첫 렌더 직후 스크롤 상태가 맞도록 외부 상태로 읽는다.
-const subscribeScroll = (onChange: () => void) => {
-    window.addEventListener('scroll', onChange, { passive: true });
-    return () => window.removeEventListener('scroll', onChange);
-};
-const getIsScrolled = () => window.scrollY > 20;
-const getIsScrolledOnServer = () => false;
+// 메뉴 한 줄의 폭. 좌우 여백과 가운데 묶음 폭을 첫 화면의 알약과 나눠 쓴다.
+const HEADER_VARS = '[--header-pad:clamp(20px,5vw,72px)] [--header-max:clamp(1200px,74vw,1480px)]';
+const ACCOUNT_LINK = 'inline-flex min-h-11 items-center rounded-md px-3 text-[15px] leading-[1.6] tracking-[-0.01em] text-[#5C5C5C] transition-colors hover:text-[#1A1A1A]';
+const START_BUTTON = 'h-11 bg-[#2C2C2C] px-4 text-[15px] font-[540] tracking-[-0.01em] shadow-none after:hidden hover:bg-[#1B1B1B] min-[480px]:px-5';
+const MENU_ROW = 'flex min-h-[52px] w-full items-center text-left text-[16px] text-[#1A1A1A]';
 
 const Header = () => {
-    const isScrolled = useSyncExternalStore(subscribeScroll, getIsScrolled, getIsScrolledOnServer);
+    const [heroInView, setHeroInView] = useState(true);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeId, setActiveId] = useState<string | null>(null);
     const mobileMenuRef = useRef<HTMLElement>(null);
@@ -44,11 +42,22 @@ const Header = () => {
     // loading 동안 버튼을 숨기면 헤더에서 버튼 하나가 늦게 튀어나오는 게 보인다.
     const showLogin = isConfigured && !session;
     const showEnterApp = isConfigured && !loading && Boolean(session);
+    // 첫 화면 위에서는 떠 있는 흰 알약, 그 밖에서는 아래 선이 있는 흰 띠다. 글자와 버튼 자리는 두 모양이 같다.
+    const isBand = pathname !== '/' || !heroInView || mobileMenuOpen;
     // 섹션이 있는 곳은 랜딩 홈뿐이다. 다른 경로에서는 이전 값이 남아 있어도 표시하지 않는다.
     const currentId = pathname === '/' ? activeId : null;
 
     // 홈·법적 고지 모두에서 복귀를 처리하고, 경로가 바뀌면 진행 중인 전환을 정리한다.
     useEffect(installHandoffLifecycle, [pathname]);
+
+    useEffect(() => {
+        const hero = document.getElementById('home');
+        if (!hero) return;
+        const navHeight = getComputedStyle(document.documentElement).getPropertyValue('--site-nav-height').trim();
+        const observer = new IntersectionObserver(([entry]) => setHeroInView(entry.isIntersecting), { rootMargin: `-${navHeight} 0px 0px 0px` });
+        observer.observe(hero);
+        return () => observer.disconnect();
+    }, [pathname]);
 
     useEffect(() => {
         const sections = NAV_LINKS.map((link) => document.getElementById(link.id)).filter(
@@ -82,18 +91,24 @@ const Header = () => {
         };
         window.addEventListener('keydown', handleKeyDown);
 
+        // 태블릿을 돌려 데스크톱 메뉴가 나오면 닫는다. 안 그러면 안 보이는 메뉴가 열린 채로 남는다.
+        const desktopQuery = window.matchMedia('(min-width: 1024px)');
+        const handleDesktop = () => setMobileMenuOpen(false);
+        desktopQuery.addEventListener('change', handleDesktop);
+
         const animation = prefersReducedMotion()
             ? undefined
             : mobileMenuRef.current?.animate(
                 [
-                    { opacity: 0, transform: 'scale(0.96)' },
-                    { opacity: 1, transform: 'scale(1)' },
+                    { opacity: 0, transform: 'translateY(-6px)' },
+                    { opacity: 1, transform: 'none' },
                 ],
                 { duration: 150, easing: 'ease-out' },
             );
 
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
+            desktopQuery.removeEventListener('change', handleDesktop);
             animation?.cancel();
         };
     }, [mobileMenuOpen]);
@@ -125,40 +140,33 @@ const Header = () => {
 
     return (
         <header>
-            <nav
-                aria-label="주 메뉴"
-                className={cn(
-                    'fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-[20px] backdrop-saturate-[1.8] transition-[background-color,border-color] duration-300',
-                    isScrolled ? 'border-[rgba(34,42,53,0.08)] bg-white/95' : 'border-transparent bg-white/70',
-                )}
-            >
-                {/* 1024 이상은 1fr/auto/1fr 그리드로 링크 묶음을 화면 중심에 고정한다(양옆 블록 폭과 무관). */}
-                <div className="mx-auto flex h-[var(--site-nav-height)] max-w-[1248px] items-center justify-between gap-6 px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+            <nav aria-label="주 메뉴" className={cn(HEADER_VARS, 'fixed inset-x-0 top-0 z-50 h-(--site-nav-height)')}>
+                {/* 세로 화면은 폭이 좁아 알약 대신 흰 바탕을 화면 끝까지 채운다. */}
+                <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-white [@media(min-aspect-ratio:1/1)]:inset-x-[max(16px,50%-min(50vw-var(--header-pad),var(--header-max)/2)-24px)] [@media(min-aspect-ratio:1/1)]:inset-y-[9px] [@media(min-aspect-ratio:1/1)]:rounded-full [@media(min-aspect-ratio:1/1)]:shadow-[0_0_0_1px_rgba(34,42,53,0.07),0_10px_28px_-14px_rgba(40,46,66,0.24)]"
+                />
+                <span
+                    aria-hidden="true"
+                    className={cn(
+                        'absolute inset-0 border-b border-[rgba(34,42,53,0.1)] bg-white transition-opacity duration-[280ms]',
+                        isBand ? 'opacity-100' : 'opacity-0',
+                    )}
+                />
+                <div className="relative mx-auto flex h-full max-w-[calc(var(--header-max)+var(--header-pad)*2)] items-center px-(--header-pad)">
                     {/* Logo */}
                     <Link
                         href="/#home"
                         onClick={(event) => handleSectionClick(event, 'home')}
-                        className="flex min-h-11 shrink-0 items-center gap-2 justify-self-start rounded-md transition-opacity hover:opacity-80 lg:gap-2.5"
+                        className="flex min-h-11 shrink-0 items-center gap-2 rounded-md transition-opacity hover:opacity-80"
                         aria-label="Wearless 홈, 맨 위로 이동"
                     >
-                        <Image
-                            src="/logo.svg"
-                            alt=""
-                            width={32}
-                            height={32}
-                            className="h-7 w-7 object-contain lg:h-8 lg:w-8"
-                        />
-                        <Image
-                            src="/wordmark.svg"
-                            alt=""
-                            width={94}
-                            height={20}
-                            className="h-auto w-[86px] object-contain lg:w-[98px]"
-                        />
+                        <Image src="/logo.svg" alt="" width={28} height={28} loading="eager" />
+                        <Image src="/wordmark.svg" alt="" width={92} height={19} loading="eager" />
                     </Link>
 
-                    {/* Desktop Navigation — 링크 px-2 + gap-4 로 글자 사이 32px, 히트 영역 44px */}
-                    <ul className="hidden items-center gap-4 lg:flex">
+                    {/* Desktop Navigation */}
+                    <ul className="ml-7 hidden lg:flex">
                         {NAV_LINKS.map((link) => {
                             const isCurrent = currentId === link.id;
                             return (
@@ -167,46 +175,32 @@ const Header = () => {
                                         href={`/#${link.id}`}
                                         onClick={(event) => handleSectionClick(event, link.id)}
                                         className={cn(
-                                            'group relative inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-md px-2 text-[15px] font-medium leading-[1.5] transition-colors hover:text-[#1A1A1A]',
-                                            isCurrent ? 'text-[#1A1A1A]' : 'text-[#4A4A4A]',
+                                            'inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-[15px] leading-[1.6] tracking-[-0.01em] transition-colors hover:text-[#1A1A1A]',
+                                            isCurrent ? 'text-[#1A1A1A]' : 'text-[#5C5C5C]',
                                         )}
                                         aria-label={`${link.label} 섹션으로 이동`}
                                         aria-current={isCurrent ? 'location' : undefined}
                                     >
                                         {link.label}
-                                        <span
-                                            aria-hidden="true"
-                                            className={cn(
-                                                'absolute bottom-2 left-2 right-2 h-[2px] origin-left bg-[#1A1A1A] transition-transform group-hover:scale-x-100 group-focus-visible:scale-x-100',
-                                                isCurrent ? 'scale-x-100' : 'scale-x-0',
-                                            )}
-                                        />
                                     </Link>
                                 </li>
                             );
                         })}
                     </ul>
 
-                    {/* Desktop CTA Buttons */}
-                    <div className="hidden items-center gap-3 justify-self-end lg:flex">
+                    {/* 메뉴를 열지 않아도 시작 경로가 늘 보인다. 480px 미만에서는 로그인만 메뉴 안으로 들어간다. */}
+                    <div className="ml-auto flex items-center gap-1.5">
                         {showLogin && (
-                            <Button variant="text" size="sm" onClick={openLogin} aria-label="로그인 또는 회원가입">
-                                로그인/회원가입
-                            </Button>
+                            <button type="button" onClick={openLogin} aria-label="로그인 또는 회원가입" className={cn(ACCOUNT_LINK, 'max-[480px]:hidden')}>
+                                로그인
+                            </button>
                         )}
                         {showEnterApp && (
-                            <Button variant="text" size="sm" onClick={signOut}>
+                            <button type="button" onClick={signOut} className={cn(ACCOUNT_LINK, 'max-[480px]:hidden')}>
                                 로그아웃
-                            </Button>
+                            </button>
                         )}
-                        <Button variant="primary" size="sm" data-start-cta onClick={goToApp}>
-                            시작하기
-                        </Button>
-                    </div>
-
-                    {/* 1024 미만: 메뉴를 열지 않아도 시작 경로가 늘 보이도록 햄버거 앞에 compact CTA */}
-                    <div className="flex items-center gap-2 lg:hidden">
-                        <Button variant="primary" size="compact" data-start-cta onClick={goToApp}>
+                        <Button className={START_BUTTON} data-start-cta onClick={goToApp}>
                             시작하기
                         </Button>
                         <button
@@ -214,27 +208,23 @@ const Header = () => {
                             type="button"
                             onClick={() => setMobileMenuOpen((open) => !open)}
                             onBlur={handleMenuButtonBlur}
-                            className="-mr-2.5 rounded-full p-2.5 text-[#1A1A1A]"
+                            className="-mr-2.5 grid size-11 place-items-center rounded-full text-[#1A1A1A] lg:hidden"
                             aria-label={mobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
                             aria-expanded={mobileMenuOpen}
                             aria-controls={mobileMenuOpen ? 'mobile-menu' : undefined}
                         >
-                            {mobileMenuOpen ? (
-                                <X size={28} className="h-6 w-6 md:h-7 md:w-7" aria-hidden="true" />
-                            ) : (
-                                <Menu size={28} className="h-6 w-6 md:h-7 md:w-7" aria-hidden="true" />
-                            )}
+                            {mobileMenuOpen ? <X size={24} strokeWidth={1.75} aria-hidden="true" /> : <Equal size={24} strokeWidth={1.75} aria-hidden="true" />}
                         </button>
                     </div>
                 </div>
             </nav>
 
-            {/* Mobile Menu Popup */}
+            {/* Mobile Menu */}
             {mobileMenuOpen && (
                 <>
                     <div
                         data-handoff-menu-backdrop
-                        className="fixed inset-0 z-40 touch-none bg-black/20 transition-opacity duration-150 starting:opacity-0 lg:hidden"
+                        className="fixed inset-0 z-40 touch-none lg:hidden"
                         onClick={closeMenuToTrigger}
                         aria-hidden="true"
                     />
@@ -243,9 +233,12 @@ const Header = () => {
                         id="mobile-menu"
                         aria-label="모바일 메뉴"
                         onBlur={handleMenuBlur}
-                        className="fixed top-[calc(var(--site-nav-height)+8px)] right-6 z-40 max-h-[calc(100dvh-var(--site-nav-height)-24px)] w-[248px] max-w-[calc(100vw-48px)] origin-top-right overflow-y-auto overscroll-contain rounded-[16px] border border-[rgba(34,42,53,0.08)] bg-white p-2 shadow-[0_12px_32px_rgba(34,42,53,0.14)] lg:hidden"
+                        className={cn(
+                            HEADER_VARS,
+                            'fixed inset-x-0 top-(--site-nav-height) z-40 max-h-[calc(100dvh-var(--site-nav-height))] overflow-y-auto overscroll-contain border-b border-[rgba(34,42,53,0.1)] bg-white px-(--header-pad) pt-1 pb-3 lg:hidden',
+                        )}
                     >
-                        <ul>
+                        <ul className="divide-y divide-[rgba(34,42,53,0.1)]">
                             {NAV_LINKS.map((link) => {
                                 const isCurrent = currentId === link.id;
                                 return (
@@ -253,10 +246,7 @@ const Header = () => {
                                         <Link
                                             href={`/#${link.id}`}
                                             onClick={(event) => handleSectionClick(event, link.id)}
-                                            className={cn(
-                                                'flex h-12 w-full items-center rounded-[8px] px-4 text-[16px] font-medium text-[#1A1A1A] transition-colors active:bg-[#F2F2F2]',
-                                                isCurrent ? 'bg-[#F2F2F2]' : 'hover:bg-[#F5F5F5]',
-                                            )}
+                                            className={cn(MENU_ROW, isCurrent && 'font-semibold')}
                                             aria-label={`${link.label} 섹션으로 이동`}
                                             aria-current={isCurrent ? 'location' : undefined}
                                         >
@@ -265,46 +255,24 @@ const Header = () => {
                                     </li>
                                 );
                             })}
+                            {(showLogin || showEnterApp) && (
+                                <li className="min-[480px]:hidden">
+                                    <button
+                                        type="button"
+                                        className={MENU_ROW}
+                                        aria-label={showLogin ? '로그인 또는 회원가입' : undefined}
+                                        onClick={() => {
+                                            // 이 버튼은 메뉴와 함께 사라지므로, 모달이 닫힐 때 돌아올 자리로 트리거에 먼저 포커스를 둔다.
+                                            closeMenuToTrigger();
+                                            if (showLogin) openLogin();
+                                            else signOut();
+                                        }}
+                                    >
+                                        {showLogin ? '로그인' : '로그아웃'}
+                                    </button>
+                                </li>
+                            )}
                         </ul>
-                        <div className="mt-2 flex flex-col gap-2 border-t border-[rgba(34,42,53,0.08)] px-2 pt-3 pb-2">
-                            <Button
-                                variant="primary"
-                                size="md"
-                                className="w-full"
-                                data-start-cta
-                                onClick={goToApp}
-                            >
-                                시작하기
-                            </Button>
-                            {showLogin && (
-                                <Button
-                                    variant="outline"
-                                    size="md"
-                                    className="w-full"
-                                    onClick={() => {
-                                        // 이 버튼은 메뉴와 함께 사라지므로, 모달이 닫힐 때 돌아올 자리로 트리거에 먼저 포커스를 둔다.
-                                        closeMenuToTrigger();
-                                        openLogin();
-                                    }}
-                                    aria-label="로그인 또는 회원가입"
-                                >
-                                    로그인/회원가입
-                                </Button>
-                            )}
-                            {showEnterApp && (
-                                <Button
-                                    variant="outline"
-                                    size="md"
-                                    className="w-full"
-                                    onClick={() => {
-                                        closeMenuToTrigger();
-                                        signOut();
-                                    }}
-                                >
-                                    로그아웃
-                                </Button>
-                            )}
-                        </div>
                     </nav>
                 </>
             )}

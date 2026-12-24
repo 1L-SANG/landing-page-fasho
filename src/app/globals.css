@@ -31,8 +31,23 @@
   font-display: swap;
 }
 
+/* 랜딩 시안 속 쇼핑몰 영문 글씨 두 가지(라틴 글자만 담은 파일). 본문에는 쓰지 않는다. */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('/fonts/CormorantGaramond-Italic-500-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cal Sans';
+  src: url('/fonts/CalSans-latin.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
-  --site-nav-height: 72px;
+  --site-nav-height: 76px;
   --font-size: 16px;
   --background: #ffffff;
   /* 브랜드 잉크(#1A1A1A)와 맞춘다. 토큰을 쓰는 곳(푸터 링크·본문 기본색)만 다르게 보이던 문제. */
@@ -79,18 +94,6 @@
 /* 앵커 착지점을 내비 하단선(높이 + 1px 테두리)에 정확히 맞춰 이전 섹션 띠가 드러나지 않게 한다. */
 html {
   scroll-padding-top: calc(var(--site-nav-height) + 1px);
-}
-
-@media (max-width: 1023px) {
-  :root {
-    --site-nav-height: 68px;
-  }
-}
-
-@media (max-width: 767px) {
-  :root {
-    --site-nav-height: 64px;
-  }
 }
 
 .dark {
@@ -508,8 +511,9 @@ html[data-handoff="leaving"] body > footer {
   transition: opacity var(--wl-handoff-exit) var(--wl-handoff-exit-ease),
               translate var(--wl-handoff-exit) var(--wl-handoff-exit-ease);
 }
+/* 앱의 .wl-orb-root 와 같은 식이다(앱은 2026-10-24부터 농도를 75%로 낮춰 쓴다). 여기만 다르면 넘어가는 순간 빛이 튄다. */
 html[data-handoff="leaving"] [data-orb-root] {
-  opacity: var(--wl-app-orb-opacity) !important;
+  opacity: calc(var(--wl-app-orb-opacity) * .75) !important;
   transition: opacity var(--wl-handoff-travel) var(--wl-handoff-ease);
 }
 html[data-handoff="leaving"] [data-aurora-root] {
@@ -536,11 +540,6 @@ html[data-handoff="leaving"] #contact {
   opacity: 0 !important;
   translate: 0 var(--wl-handoff-exit-y);
   transition: opacity 160ms cubic-bezier(0, 0, .2, 1), translate 160ms cubic-bezier(0, 0, .2, 1);
-}
-html[data-handoff="leaving"] [data-handoff-dark] {
-  opacity: 0 !important;
-  /* 이동은 부모 섹션의 8px을 따른다. 자식에서도 옮기면 16px로 겹친다. */
-  transition: opacity 160ms cubic-bezier(0, 0, .2, 1);
 }
 /* bfcache 복귀는 퇴장의 역재생 없이 원래 자세로 돌아간다. */
 html[data-handoff="resetting"] *,
@@ -570,36 +569,6 @@ html[data-handoff="resetting"] *::after { transition: none !important; }
 
 .video-no-controls {
   pointer-events: none;
-}
-
-/* --- Hero Entrance Fade In --- */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate-fade-in {
-  opacity: 0;
-  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: opacity, transform;
-}
-
-/* 동작 줄이기: 인라인 animationDelay(0.2~0.7s) 동안 히어로가 투명하게 남지 않도록 처음부터 보이게 한다.
- * 위 기본 규칙보다 뒤에 있어야 한다. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    will-change: auto;
-  }
 }
 
 /* --- 동작 줄이기 (전역) ---

@@ -38,14 +38,11 @@ const VideoContainer = ({
     mobileAspectRatio,
     borderType = 'gradient',
     borderTone = 'brand',
-    preload = 'metadata',
+    preload = 'none',
     label,
     className = '',
 }: VideoContainerProps) => {
-    const videoRef = useVideoAutoplay({
-        threshold: 0.2,
-        rootMargin: '120px 0px',
-    });
+    const videoRef = useVideoAutoplay({ threshold: 0.2 });
     const [readySrc, setReadySrc] = useState<string | null>(null);
 
     useEffect(() => {
@@ -64,10 +61,10 @@ const VideoContainer = ({
             setReadySrc(null);
             const video = videoRef.current;
             if (!video) return;
-            const wasPaused = video.paused;
+            const wasPlaying = !video.paused;
             video.load();
-            // load()는 autoPlay를 다시 켜므로, 동작 줄이기로 멈춰 둔 영상은 그대로 멈춰 둔다.
-            if (wasPaused) video.pause();
+            // load()는 재생을 멈추므로, 돌고 있던 영상만 새 원본으로 이어 재생한다.
+            if (wasPlaying) video.play().catch(() => undefined);
         };
         breakpoint.addEventListener('change', reloadForViewport);
         return () => breakpoint.removeEventListener('change', reloadForViewport);
@@ -93,8 +90,7 @@ const VideoContainer = ({
     const posterImageProps = {
         alt: '',
         fill: true,
-        loading: 'eager' as const,
-        fetchPriority: 'high' as const,
+        loading: 'lazy' as const,
         sizes: POSTER_SIZES,
         className: posterClassName,
     };
@@ -119,7 +115,6 @@ const VideoContainer = ({
                 aria-label={label}
                 muted
                 loop
-                autoPlay
                 playsInline
                 preload={preload}
                 poster={mobileSrc || mobilePoster ? undefined : resolvedPoster}
@@ -147,7 +142,7 @@ const VideoContainer = ({
                         srcSet={desktopImage.srcSet ?? desktopImage.src}
                         sizes={desktopImage.sizes}
                     />
-                    {/* getImageProps로 최적화한 이미지 한 장만 우선 로딩한다. */}
+                    {/* getImageProps로 최적화한 이미지 한 장만 받는다. */}
                     <img {...mobileImage} alt="" />
                 </picture>
             ) : (
@@ -155,7 +150,6 @@ const VideoContainer = ({
                     src={resolvedPoster}
                     alt=""
                     fill
-                    priority
                     sizes={POSTER_SIZES}
                     className={posterClassName}
                 />

@@ -1,0 +1,850 @@
+/* 셋째 이야기. 실제 에디터의 뼈대(위 도구 줄, 왼쪽 고르는 칸, 가운데 상세페이지, 오른쪽 섹션 목록)만 남긴 화면 */
+.window {
+    height: 100%;
+    container: editor / inline-size;
+}
+.window .editor {
+    --cv: clamp(280px, 100svh - 320px, min(400px, 104cqw));
+    display: grid;
+    grid-template: 62px var(--cv) auto / minmax(0, 1fr);
+    height: 100%;
+    color: #18181b;
+    letter-spacing: -0.02em;
+}
+.window .bar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(34, 42, 53, 0.1);
+}
+.window .bar > img {
+    display: none;
+}
+.window .tabs {
+    flex: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+}
+.window .bar label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    height: 52px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    color: #70757e;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        color 150ms,
+        box-shadow 200ms,
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.window .bar svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.window .tabs label:hover {
+    color: #3f3f46;
+}
+.window .bar label:has(:checked) {
+    color: #18181b;
+    background: #fff;
+    box-shadow:
+        0 0 0 1px rgba(34, 42, 53, 0.08),
+        0 5px 12px -3px rgba(20, 24, 32, 0.22);
+}
+.window .bar label:has(:focus-visible) {
+    outline: 2px solid #18181b;
+    outline-offset: 2px;
+}
+.window .editor input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.window .docName {
+    display: none;
+}
+
+/* 왼쪽 고르는 칸 */
+.window .panel {
+    position: relative;
+    z-index: 4;
+    order: 3;
+    height: 148px;
+    background: #fff;
+    box-shadow: 0 -1px 0 rgba(34, 42, 53, 0.1);
+}
+.window .pane {
+    position: absolute;
+    inset: 0;
+    padding: 12px 14px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 180ms;
+}
+.window [data-do="0"] .pane:nth-child(1),
+.window [data-do="1"] .pane:nth-child(2),
+.window [data-do="2"] .pane:nth-child(3),
+.window [data-do="3"] .pane:nth-child(4),
+.window [data-do="4"] .pane:nth-child(4) {
+    opacity: 1;
+    visibility: inherit;
+}
+.window .pane h4 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 22px;
+    white-space: nowrap;
+}
+.window .pane ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+.window .pane li {
+    position: relative;
+    min-width: 0;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(34, 42, 53, 0.13);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+        box-shadow 200ms,
+        background-color 200ms;
+}
+.window .pane li.on {
+    background: #f5f5f7;
+    box-shadow: inset 0 0 0 1.5px #18181b;
+}
+.window .textPane li {
+    display: grid;
+    place-items: center;
+    height: 80px;
+}
+.window .textPane li:nth-child(1) {
+    font-size: 20px;
+    font-weight: 700;
+}
+.window .textPane li:nth-child(2) {
+    font-size: 17px;
+}
+.window .textPane li:nth-child(3) {
+    font-size: 14px;
+    font-weight: 500;
+}
+.window .framePane li {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 8px;
+    height: 80px;
+}
+.window .framePane i {
+    display: grid;
+    gap: 3px;
+    width: 44px;
+    height: 32px;
+}
+.window .framePane b {
+    border-radius: 3px;
+    background: #c9ccd2;
+    transition: background-color 200ms;
+}
+.window .framePane li.on b {
+    background: #18181b;
+}
+.window .framePane .two {
+    grid-template-columns: 1fr 1fr;
+}
+.window .framePane .three {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+.window .framePane .four {
+    grid-template: 1fr 1fr / 1.7fr 1fr;
+}
+.window .framePane .four b:first-child {
+    grid-row: 1/3;
+}
+.window .galleryPane li {
+    overflow: hidden;
+    height: 86px;
+    background: #f1f1f4;
+}
+.window .galleryPane img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.window .galleryPane li::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 0 #18181b;
+    transition: box-shadow 200ms;
+}
+.window .galleryPane li.on::after {
+    box-shadow:
+        inset 0 0 0 2.5px #18181b,
+        inset 0 0 0 4px #fff;
+}
+.window .galleryPane li:nth-child(n + 5) {
+    display: none;
+}
+.window .aiPane li {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 6px;
+    height: 86px;
+}
+.window .aiPane img {
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    object-fit: cover;
+}
+.window .aiPane span {
+    display: none;
+}
+
+/* 가운데 상세페이지. --cv 는 보이는 높이, 자리마다 끝이 맞게 올라간다 */
+.window .canvas {
+    position: relative;
+    order: 2;
+    overflow: hidden;
+    background: #f4f4f6;
+    container-type: size;
+}
+.window .page {
+    --pw: min(330px, 100cqw - 40px, (100cqh - 24px) / 1.139);
+    --ch: calc(var(--pw) * 1.139);
+    --nh: 268px;
+    --wh: calc(var(--pw) * 0.72 + 66px);
+    --dh: calc(var(--pw) * 0.72 + 128px);
+    --y: 0px;
+    position: absolute;
+    left: calc(50% - var(--pw) / 2);
+    top: 24px;
+    width: var(--pw);
+    height: calc(var(--ch) + var(--nh) + var(--wh) + var(--dh) + 900px);
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(34, 42, 53, 0.09);
+    text-align: center;
+    transform: translateY(calc(-1 * max(0px, var(--y))));
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.window [data-do="0"] .page {
+    --y: calc(var(--ch) + var(--nh) + 18px - 100cqh);
+}
+.window [data-do="1"] .page {
+    --y: calc(var(--ch) + var(--nh) + var(--wh) + 48px - 100cqh);
+}
+.window [data-do="3"] .page {
+    --y: calc(var(--ch) + var(--nh) + var(--wh) + var(--dh) + 44px - 100cqh);
+}
+.window .page > div {
+    position: relative;
+}
+.window .page > div::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    box-shadow: inset 0 0 0 2px #2f6fed;
+    opacity: 0;
+    transition: opacity 180ms;
+    pointer-events: none;
+}
+.window [data-do="2"] .cover::after,
+.window [data-do="1"] .daily div::after,
+.window [data-do="3"] .detail::after {
+    opacity: 1;
+}
+.window .page img {
+    display: block;
+    max-width: none;
+    object-fit: cover;
+}
+.window .page em {
+    display: block;
+    font:
+        italic 500 24px/30px "Cormorant Garamond",
+        serif;
+    letter-spacing: 0;
+}
+.window .cover {
+    height: var(--ch);
+    overflow: hidden;
+    background: #22261f;
+}
+.window .cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 360ms;
+}
+.window .cover img.on {
+    opacity: 1;
+}
+.window .cover::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: 46%;
+    background: linear-gradient(rgba(12, 14, 12, 0), rgba(12, 14, 12, 0.62));
+}
+.window .cover p {
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 20px;
+    color: #fff;
+}
+.window .cover em {
+    font-size: 29px;
+    line-height: 34px;
+}
+.window .cover b {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+}
+.window .comment {
+    height: var(--nh);
+    padding-top: 26px;
+}
+.window .comment div {
+    position: relative;
+    width: max-content;
+    margin: 6px auto 0;
+    padding: 7px 14px;
+    font-size: 14px;
+    line-height: 23px;
+    color: #3f3f46;
+}
+.window .comment div + em {
+    margin-top: 18px;
+}
+.window .comment .writing::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: 0 0 0 1.5px #2f6fed;
+    opacity: 0;
+    transition: opacity 180ms;
+}
+.window [data-do="0"].ready .writing::before {
+    opacity: 1;
+    transition-delay: 900ms;
+}
+.window .comment span {
+    border-radius: 5px;
+    white-space: nowrap;
+    transition:
+        color 260ms,
+        background-color 260ms;
+}
+.window [data-do="0"]:not(.ready) .comment div span {
+    color: transparent;
+    background-color: #ececf0;
+    transition: none;
+}
+.window [data-do="0"] .comment .writing span:last-of-type {
+    transition-delay: 170ms;
+}
+.window [data-do="0"] .comment .writing ~ div span:first-child {
+    transition-delay: 380ms;
+}
+.window [data-do="0"] .comment .writing ~ div span:last-child {
+    transition-delay: 540ms;
+}
+.window .comment i {
+    display: inline-block;
+    width: 1.5px;
+    height: 15px;
+    margin-left: 1px;
+    vertical-align: -2px;
+    background: #18181b;
+    opacity: 0;
+}
+.window .typing .comment i {
+    animation: blink 1s steps(1) infinite;
+}
+.window .daily {
+    height: var(--wh);
+}
+.window .daily em {
+    padding: 4px 0 14px;
+}
+.window .daily div {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 0fr;
+    height: calc(var(--pw) * 0.72);
+    overflow: hidden;
+    transition:
+        grid-template-columns 620ms cubic-bezier(0.22, 1, 0.36, 1),
+        gap 620ms;
+}
+.window .daily div::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 2px #2f6fed;
+    opacity: 0;
+    transition: opacity 180ms;
+}
+.window .split .daily div {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+.window .daily span {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+}
+.window .daily img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: 50% 20%;
+}
+.window .detail {
+    height: var(--dh);
+    opacity: 0;
+    transition: opacity 300ms;
+}
+.window [data-do="3"] .detail,
+.window [data-do="4"] .detail {
+    opacity: 1;
+}
+.window .detail em {
+    padding: 24px 0 14px;
+}
+.window .detail div {
+    position: relative;
+    height: calc(var(--pw) * 0.72);
+    overflow: hidden;
+    background: #ececf0;
+}
+.window .detail img {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 420ms;
+}
+.window .ready .detail img,
+.window [data-do="4"] .detail img {
+    opacity: 1;
+}
+.window .detail u {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #5f646c;
+    background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%) 0 0/220% 100%;
+    animation: shimmer 1.4s linear infinite;
+    transition: opacity 260ms;
+}
+.window .ready .detail u,
+.window [data-do="4"] .detail u {
+    opacity: 0;
+    animation: none;
+}
+.window .detail p {
+    padding-top: 12px;
+    font-size: 14px;
+    line-height: 23px;
+    color: #3f3f46;
+}
+@keyframes shimmer {
+    from {
+        background-position: 120% 0;
+    }
+    to {
+        background-position: -40% 0;
+    }
+}
+@keyframes blink {
+    0%,
+    55% {
+        opacity: 1;
+    }
+    56%,
+    100% {
+        opacity: 0;
+    }
+}
+
+/* 내려받기 */
+.window .save {
+    position: absolute;
+    z-index: 6;
+    left: 0;
+    right: 0;
+    top: calc(62px + var(--cv));
+    height: 148px;
+    padding: 12px 14px;
+    background: #fff;
+    box-shadow: 0 -1px 0 rgba(34, 42, 53, 0.1);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 200ms,
+        transform 200ms,
+        visibility 200ms;
+}
+.window [data-do="4"] .save {
+    opacity: 1;
+    visibility: inherit;
+    transform: none;
+}
+.window .save p {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 22px;
+}
+.window .save dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+.window .save div {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 3px;
+    height: 80px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(34, 42, 53, 0.13);
+    font-size: 13px;
+    line-height: 18px;
+    color: #4a4a4a;
+    white-space: nowrap;
+}
+.window .save dd {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 700;
+    color: #18181b;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 오른쪽 섹션 목록 */
+.window .strip {
+    display: none;
+}
+@media (min-width: 640px) {
+    .window .editor {
+        grid-template: 72px minmax(0, 1fr) / clamp(168px, 25cqw, 204px) minmax(0, 1fr) clamp(108px, 16cqw, 132px);
+    }
+    .window .bar {
+        grid-column: 1/-1;
+        gap: 14px;
+        padding: 0 18px;
+    }
+    .window .bar > img {
+        display: block;
+        width: 26px;
+        height: 26px;
+    }
+    .window .tabs {
+        flex: none;
+        grid-auto-columns: 64px;
+        padding-left: 14px;
+        border-left: 1px solid rgba(34, 42, 53, 0.12);
+    }
+    .window .bar label {
+        height: 56px;
+    }
+    .window .bar .download {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 42px;
+        margin-left: auto;
+        padding: 0 17px 0 14px;
+        border-radius: 99px;
+        background: #26272b;
+        color: #fff;
+        font-size: 15px;
+    }
+    .window .download svg {
+        width: 18px;
+        height: 18px;
+    }
+    .window .download:hover {
+        background: #18181b;
+    }
+    .window .bar .download:has(:checked) {
+        background: #18181b;
+        color: #fff;
+        box-shadow:
+            0 0 0 2px #fff,
+            0 0 0 4px #18181b;
+    }
+    .window .save {
+        left: auto;
+        right: 18px;
+        top: 74px;
+        width: 206px;
+        height: auto;
+        padding: 14px 16px 12px;
+        border-radius: 16px;
+        box-shadow:
+            0 0 0 1px rgba(34, 42, 53, 0.1),
+            0 16px 32px -12px rgba(20, 24, 32, 0.32);
+        transform: translateY(-6px);
+    }
+    .window .save p {
+        font-size: 14px;
+        line-height: 20px;
+    }
+    .window .save dl {
+        display: block;
+        margin: 0;
+    }
+    .window .save div {
+        display: flex;
+        justify-content: space-between;
+        height: auto;
+        margin-top: 6px;
+        box-shadow: none;
+        font-size: 14px;
+        line-height: 22px;
+    }
+    .window .save dd {
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .window .panel {
+        order: 0;
+        height: auto;
+        box-shadow: 1px 0 0 rgba(34, 42, 53, 0.1);
+    }
+    .window .canvas {
+        order: 0;
+    }
+    .window .pane {
+        padding: 18px 16px;
+    }
+    .window .pane h4 {
+        font-size: 16px;
+        line-height: 24px;
+    }
+    .window .pane ul {
+        grid-auto-flow: row;
+        margin-top: 14px;
+        gap: 10px;
+    }
+    .window .textPane li {
+        height: 66px;
+    }
+    .window .textPane li:nth-child(1) {
+        font-size: 22px;
+    }
+    .window .framePane ul,
+    .window .galleryPane ul {
+        grid-template-columns: 1fr 1fr;
+    }
+    .window .framePane li {
+        height: 86px;
+    }
+    .window .galleryPane li {
+        height: auto;
+        aspect-ratio: 6/7;
+    }
+    .window .galleryPane li:nth-child(n + 5) {
+        display: block;
+    }
+    .window .aiPane li {
+        grid-template: auto auto / 52px minmax(0, 1fr);
+        justify-items: start;
+        align-content: center;
+        gap: 0 11px;
+        height: 72px;
+        padding: 0 10px;
+        font-size: 14px;
+        line-height: 20px;
+    }
+    .window .aiPane img {
+        grid-row: 1/3;
+        width: 52px;
+        height: 52px;
+    }
+    .window .aiPane b {
+        align-self: end;
+        font-weight: 600;
+    }
+    .window .aiPane span {
+        display: block;
+        font-size: 13px;
+        font-weight: 400;
+        color: #5f646c;
+    }
+    .window .strip {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        padding: 16px 16px 0;
+        background: #fff;
+        box-shadow: -1px 0 0 rgba(34, 42, 53, 0.1);
+    }
+    .window .strip li {
+        margin-bottom: 12px;
+    }
+    .window .strip p {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 18px;
+        color: #5f646c;
+        white-space: nowrap;
+        transition: color 200ms;
+    }
+    .window .strip div {
+        position: relative;
+        margin-top: 6px;
+        border-radius: 9px;
+        overflow: hidden;
+        box-shadow: 0 0 0 1px rgba(34, 42, 53, 0.13);
+        background: #fff;
+        transition: box-shadow 200ms;
+    }
+    .window .strip img {
+        display: block;
+        width: 100%;
+        height: 96px;
+        object-fit: cover;
+        object-position: 50% 12%;
+    }
+    .window .strip .textThumb {
+        display: grid;
+        place-content: center;
+        height: 42px;
+        font:
+            italic 500 15px/18px "Cormorant Garamond",
+            serif;
+        letter-spacing: 0;
+    }
+    .window .strip .pairThumb {
+        display: grid;
+        grid-template-columns: 1fr 0fr;
+        transition:
+            grid-template-columns 620ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 200ms;
+    }
+    .window .split .strip .pairThumb {
+        grid-template-columns: 1fr 1fr;
+        gap: 2px;
+    }
+    .window .strip .pairThumb img {
+        min-width: 0;
+        height: 76px;
+    }
+    .window .strip li:last-child {
+        opacity: 0;
+        transform: translateY(10px);
+        transition:
+            opacity 260ms,
+            transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .window [data-do="3"].ready .strip li:last-child,
+    .window [data-do="4"] .strip li:last-child {
+        opacity: 1;
+        transform: none;
+    }
+    .window .strip li:last-child img {
+        height: 76px;
+    }
+    .window [data-do="0"] li:nth-child(2) > p,
+    .window [data-do="1"] .strip li:nth-child(4) > p,
+    .window [data-do="2"] .strip li:nth-child(1) > p,
+    .window [data-do="3"] .strip li:nth-child(5) > p,
+    .window [data-do="4"] .strip li:nth-child(1) > p {
+        color: #18181b;
+    }
+    .window [data-do="0"] .strip li:nth-child(2) div,
+    .window [data-do="1"] .strip li:nth-child(4) div,
+    .window [data-do="2"] .strip li:nth-child(1) div,
+    .window [data-do="3"] .strip li:nth-child(5) div,
+    .window [data-do="4"] .strip li:nth-child(1) div {
+        box-shadow: 0 0 0 2px #18181b;
+    }
+}
+@container editor (max-width: 330px) {
+    .window .bar {
+        gap: 4px;
+        padding: 0 5px;
+    }
+    .window .bar label {
+        font-size: 12px;
+    }
+    .window .bar .download {
+        min-width: 54px;
+    }
+}
+@container editor (min-width: 560px) and (max-width: 790px) {
+    .window .aiPane li {
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 0 9px;
+        padding: 0 8px;
+    }
+    .window .aiPane img {
+        width: 40px;
+        height: 40px;
+    }
+}
+@container editor (min-width: 720px) {
+    .window .docName {
+        display: block;
+        margin: 0 auto;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .window .docName b {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 20px;
+    }
+    .window .docName span {
+        font-size: 13px;
+        line-height: 18px;
+        color: #70757e;
+    }
+    .window .bar .download {
+        margin-left: 0;
+    }
+}

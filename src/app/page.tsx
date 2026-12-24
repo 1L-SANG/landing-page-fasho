@@ -1,12 +1,12 @@
-'use client';
-
 import { JsonLd } from '@/components/common/JsonLd';
 import { LuminousOrbBackground } from '@/components/posts/luminous-orb-background';
 import { AuroraEdges } from '@/components/posts/aurora-edges';
 import { HeroSection } from '@/components/posts/hero-section';
-import { FeaturesSection } from '@/components/posts/features-section';
-import { ResourceSavingsSection } from '@/components/posts/resource-savings-section';
-import { HowItWorksSection } from '@/components/posts/how-it-works-section';
+import { FilmSection } from '@/components/posts/film-section';
+import { PartnersSection } from '@/components/posts/partners-section';
+import { StoriesSection } from '@/components/posts/stories-section';
+import { CutsSection } from '@/components/posts/cuts-section';
+import { ThumbnailsSection } from '@/components/posts/thumbnails-section';
 import { TestimonialsSection } from '@/components/posts/testimonials-section';
 import { PricingSection } from '@/components/posts/pricing-section';
 import { ContactSection } from '@/components/posts/contact-section';
@@ -27,15 +27,17 @@ const faqJsonLd = {
 
 const HomePage = () => {
   return (
-    <div data-landing-page className="relative min-h-screen">
+    <div data-landing-page className="relative min-h-screen overflow-x-clip">
       <LuminousOrbBackground />
       <AuroraEdges />
 
-      {/* 밝은 섹션은 배경 A rgba(255,255,255,0.5) / B rgba(245,245,247,0.6)를 번갈아 쓴다(Features A부터, 푸터 A). 상단선은 모두 line-soft. */}
+      {/* 후기부터 푸터까지의 밝은 섹션은 배경 B rgba(245,245,247,0.6) / A rgba(255,255,255,0.5)를 번갈아 쓴다. 상단선은 모두 line-soft. */}
       <HeroSection />
-      <FeaturesSection />
-      <ResourceSavingsSection />
-      <HowItWorksSection />
+      <FilmSection />
+      <PartnersSection />
+      <StoriesSection />
+      <CutsSection />
+      <ThumbnailsSection />
       <TestimonialsSection />
       <PricingSection />
       {/* FAQ가 남은 의문을 푼 직후 최종 CTA(Contact)로 페이지를 끝낸다. */}

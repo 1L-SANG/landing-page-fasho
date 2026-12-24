@@ -88,6 +88,7 @@ const Footer = () => {
                                     <Fragment key={i}>
                                         {i > 0 && ' '}
                                         {part.includes('-') ? <span className="whitespace-nowrap">{part}</span> : part}
+                                        {part === '98-2' && <br className="md:hidden" />}
                                     </Fragment>
                                 ))}
                             </p>
