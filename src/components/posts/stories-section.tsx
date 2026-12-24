@@ -93,6 +93,12 @@ const WIDE_QUERY = '(min-width: 1024px) and (min-height: 600px)';
 // 멈춰 있는 동안 스크롤하는 길이는 2.2칸(CSS 의 --step * 2.2 와 같은 값). 0.6칸, 1.6칸에서 다음 이야기로 넘어간다.
 const SPAN = 2.2;
 const LANDING = [0, 1.1, 2.1];
+// 휠이나 트랙패드를 세게 굴려도 이야기마다 잠깐 걸렸다 간다. 판이 붙어 있는 동안에는 스크롤 자리를 되돌려도 화면이 움직이지 않는다.
+const ARRIVE_MS = 350; // 판이 막 멈췄을 때
+const HOLD_MS = 600; // 이야기가 바뀐 뒤. 새 판이 덮는 시간(460ms)에 조금 더한 값
+// 가는 방향으로 잰 자리(칸): 이야기마다 끝나는 자리와, 걸렸을 때 되돌려 놓는 자리. 마지막은 판이 풀리지 않게 넉넉히 되돌린다.
+const EDGE = [0.6, 1.6, SPAN];
+const CATCH = [0.45, 1.45, 1.62];
 
 const StoriesSection = () => {
     const runRef = useRef<HTMLDivElement>(null);
@@ -101,46 +107,98 @@ const StoriesSection = () => {
     // previous 는 새 판이 덮으며 올라오는 동안 밑에 남겨 두는 이야기
     const [{ current, previous }, setStory] = useState<{ current: number; previous: number | null }>({ current: 0, previous: null });
 
-    const getStep = useCallback(() => {
+    // start: 판이 멈추기 시작하는 스크롤 자리, step: 한 칸의 길이
+    const measure = useCallback(() => {
         const run = runRef.current;
         const pin = pinRef.current;
-        return run && pin ? (run.offsetHeight - pin.offsetHeight) / SPAN : 0;
+        if (!run || !pin) return { start: 0, step: 0 };
+        return {
+            start: run.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(pin).top),
+            step: (run.offsetHeight - pin.offsetHeight) / SPAN,
+        };
     }, []);
 
     useEffect(() => {
         const query = window.matchMedia(WIDE_QUERY);
         let frame = 0;
+        let shown = 0;
+        let inside = false;
+        let wheel = { at: -Infinity, down: true };
+        let hold = { until: 0, down: true };
+        let last = { at: 0, place: 0 };
         const read = () => {
             frame = 0;
-            const step = getStep();
-            if (!query.matches || !pinRef.current || step <= 0) return;
-            const next = Math.max(0, Math.min(2, Math.floor(pinRef.current.offsetTop / step + 0.4)));
+            if (!query.matches) return;
+            const { start, step } = measure();
+            if (step <= 0) return;
+            const now = performance.now();
+            let place = (window.scrollY - start) / step;
+            let next = Math.max(0, Math.min(2, Math.floor(place + 0.4)));
+
+            // 메뉴 이동, 키보드, 스크롤 막대는 걸지 않는다.
+            const wasInside = inside;
+            inside = place > 0 && place < SPAN;
+            if (now - wheel.at < 250 && (inside || wasInside)) {
+                const { down } = wheel;
+                if (inside && !wasInside) hold = { until: now + ARRIVE_MS, down };
+                if (now < hold.until && hold.down === down) next = shown;
+                else if (next !== shown) {
+                    next = shown + Math.sign(next - shown);
+                    hold = { until: now + HOLD_MS, down };
+                }
+                // 지금 빠르기로 가면 머물 시간이 끝나기 전에 넘어갈 때만 되돌린다. 천천히 내리면 걸리지 않는다.
+                const rest = hold.down === down ? hold.until - now : 0;
+                const ahead = down ? place : SPAN - place;
+                const speed = Math.abs(place - last.place) / Math.max(1, now - last.at);
+                const turn = down ? next : 2 - next;
+                if (rest > 0 && ahead > CATCH[turn] && ahead + speed * rest > EDGE[turn]) {
+                    place = down ? CATCH[turn] : SPAN - CATCH[turn];
+                    inside = true;
+                    window.scrollTo({ top: start + place * step, behavior: 'instant' });
+                }
+            }
+            last = { at: now, place };
+
+            shown = next;
             setStory((story) => (story.current === next ? story : { current: next, previous: prefersReducedMotion() ? null : story.current }));
         };
         const schedule = () => { if (frame === 0) frame = requestAnimationFrame(read); };
-        const handleQueryChange = () => {
-            setWide(query.matches);
+        const handleWheel = ({ deltaY }: WheelEvent) => {
+            if (deltaY !== 0) wheel = { at: performance.now(), down: deltaY > 0 };
+        };
+        const releaseWheel = () => { wheel.at = -Infinity; };
+        // 창 크기가 바뀌면 자리의 기준도 바뀌므로 걸림을 풀고 새 자리에 맞춘다.
+        const handleResize = () => {
+            releaseWheel();
             schedule();
         };
+        const handleQueryChange = () => {
+            setWide(query.matches);
+            handleResize();
+        };
         handleQueryChange();
+        window.addEventListener('wheel', handleWheel, { passive: true });
+        window.addEventListener('click', releaseWheel);
+        window.addEventListener('keydown', releaseWheel);
         window.addEventListener('scroll', schedule, { passive: true });
-        window.addEventListener('resize', schedule);
+        window.addEventListener('resize', handleResize);
         query.addEventListener('change', handleQueryChange);
         return () => {
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('click', releaseWheel);
+            window.removeEventListener('keydown', releaseWheel);
             window.removeEventListener('scroll', schedule);
-            window.removeEventListener('resize', schedule);
+            window.removeEventListener('resize', handleResize);
             query.removeEventListener('change', handleQueryChange);
             cancelAnimationFrame(frame);
         };
-    }, [getStep]);
+    }, [measure]);
 
     const handleTitleClick = (event: MouseEvent<HTMLAnchorElement>, index: number) => {
-        const run = runRef.current;
-        const pin = pinRef.current;
-        if (isModifiedClick(event) || !run || !pin) return;
+        if (isModifiedClick(event)) return;
         event.preventDefault();
-        const start = run.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(pin).top);
-        window.scrollTo({ top: start + LANDING[index] * getStep(), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        const { start, step } = measure();
+        window.scrollTo({ top: start + LANDING[index] * step, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     };
 
     const stages = [
