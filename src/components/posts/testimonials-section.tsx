@@ -9,6 +9,7 @@ import { cn } from '@/components/ui/cn';
 import { useInViewOnce } from '@/components/ui/use-in-view-once';
 
 interface Testimonial {
+    /** 줄바꿈(\n)은 폰에서만 줄을 나누고, 넓은 화면에서는 한 칸 띄어 이어진다. */
     quote: string;
     /** quote 안에서 굵게 보여줄 구절(quote에 그대로 들어 있어야 함) */
     highlight?: string;
@@ -21,21 +22,21 @@ interface Testimonial {
 // 가장 강한 근거(매출 회복)를 첫 카드에 둔다.
 const TESTIMONIALS: Testimonial[] = [
     {
-        quote: '적자가 심해서 쇼핑몰을 포기할까 한참 고민했었어요. Wearless 덕분에 오히려 지금은 매출이 최고점인 상태입니다.',
-        highlight: '매출이 최고점인 상태입니다',
+        quote: '적자가 심해서 쇼핑몰을 포기할까 한참 고민했었어요.\nWearless 덕분에 오히려 지금은 매출이 최고점인 상태입니다.',
+        highlight: '매출이 최고점인 상태입니다',
         name: '김*지 대표',
         store: 'O.A.C.',
         logo: '/oac-logo.png',
     },
     {
         // '생성되는 게' 사이는 NBSP — 의존명사 '게'가 줄 머리에 혼자 오지 않게 한다.
-        quote: '제가 찍은 컷들을 바탕으로 다양하게 생성되는 게 진짜 너무 효율적이네요.',
+        quote: '제가 찍은 컷들을 바탕으로 다양하게 생성되는 게 진짜 너무 효율적이네요.',
         name: '임*현 대표',
         store: 'teenz',
         logo: '/teenz-logo.png',
     },
     {
-        quote: 'AI 느낌 날까 봐 걱정했는데, 생각보다 자연스러워서 놀랐어요! 확실히 퀄리티 차이가 납니다.',
+        quote: 'AI 느낌 날까 봐 걱정했는데, 생각보다 자연스러워서 놀랐어요!\n확실히 퀄리티 차이가 납니다.',
         name: '김*연 대표',
         store: 'EKO',
         logo: '/eko-logo.png',
@@ -46,13 +47,14 @@ const TESTIMONIALS: Testimonial[] = [
 const REVEAL_DELAYS = ['', 'lg:delay-150', 'lg:delay-300'] as const;
 
 const QuoteText = ({ quote, highlight }: Pick<Testimonial, 'quote' | 'highlight'>) => {
-    if (!highlight || !quote.includes(highlight)) return <>{quote}</>;
-    const [before, ...rest] = quote.split(highlight);
+    const [first, second] = quote.split('\n');
+    const [before, after] = highlight ? (second ?? first).split(highlight) : [second ?? first];
     return (
         <>
+            {second && <>{first} <br className="md:hidden" /></>}
             {before}
-            <strong className="font-semibold">{highlight}</strong>
-            {rest.join(highlight)}
+            {after !== undefined && <strong className="font-semibold">{highlight}</strong>}
+            {after}
         </>
     );
 };

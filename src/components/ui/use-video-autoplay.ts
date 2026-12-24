@@ -30,16 +30,13 @@ const useVideoAutoplay = ({ threshold = 0.5, rootMargin = '0px' }: UseVideoAutop
             });
         };
 
-        // autoPlay 속성이 먼저 재생을 시작했어도 동작 줄이기 설정이면 멈춘다. pause()는 이후 자동 재생도 막는다.
-        if (motionQuery.matches) videoElement.pause();
-
         const observer = new IntersectionObserver(
             ([entry]) => {
                 isInView = entry.isIntersecting;
                 if (isInView && !motionQuery.matches) {
                     if (videoElement.paused) play();
                 } else if (!isInView) {
-                    // 이미 멈춰 있어도 호출한다. 버퍼링이 끝난 뒤 autoPlay 속성이 화면 밖에서 재생을 시작하지 못하게 막는다.
+                    // 이미 멈춰 있어도 호출한다. 받는 중이던 play()가 화면 밖에서 시작되지 못하게 막는다.
                     videoElement.pause();
                 }
             },

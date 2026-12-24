@@ -88,7 +88,7 @@ const renderFeatureText = ({ text, highlight }: PlanFeature) => {
     return (
         <>
             {text.slice(0, start)}
-            <strong className="font-semibold text-[#1A1A1A]">{highlight}</strong>
+            <strong className="whitespace-nowrap font-semibold text-[#1A1A1A]">{highlight}</strong>
             {text.slice(start + highlight.length)}
         </>
     );

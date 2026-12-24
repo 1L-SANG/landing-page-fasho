@@ -1,0 +1,174 @@
+.cuts {
+    position: relative;
+    z-index: 2;
+    padding: 72px 24px;
+    background: #fff;
+    border-top: 1px solid rgba(34, 42, 53, 0.08);
+    font-size: 16px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    color: #18181b;
+}
+.cuts .inner {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.cuts h2 {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+}
+.cuts h2 span {
+    display: block;
+    white-space: nowrap;
+}
+.cuts h2 span:first-child {
+    color: #7d828b;
+}
+.cuts .duo {
+    display: grid;
+    margin-top: 40px;
+}
+.cuts .output {
+    display: grid;
+    gap: 8px;
+}
+.cuts h3 {
+    margin-bottom: 14px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 32px;
+    letter-spacing: -0.01em;
+}
+.cuts .duo > div:first-child h3 {
+    color: #7d828b;
+}
+.cuts .gap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 44px;
+    margin: 28px 0 20px;
+    color: #18181b;
+}
+.cuts .gap::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    border-top: 1px solid rgba(34, 42, 53, 0.32);
+}
+.cuts .gap svg {
+    position: relative;
+    box-sizing: content-box;
+    padding: 11px;
+    border: 2px solid #18181b;
+    border-radius: 50%;
+    background: #fff;
+    rotate: 90deg;
+}
+.cuts img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #f1f2f4;
+}
+.cuts .uploads {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    aspect-ratio: 9/8;
+}
+.cuts .uploads img {
+    min-height: 0;
+}
+.cuts .uploads img:first-child {
+    grid-row: 1/3;
+}
+.cuts .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.cuts .pair img {
+    aspect-ratio: 3/4;
+}
+.cuts .product {
+    border-radius: 14px;
+    background: #f1f2f4;
+}
+.cuts .product img {
+    background: none;
+    mix-blend-mode: multiply;
+}
+@media (min-width: 768px) {
+    .cuts {
+        padding-block: 88px;
+    }
+    .cuts h2 {
+        font-size: 36px;
+    }
+    .cuts .duo {
+        margin-top: 48px;
+    }
+    .cuts .output {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+    .cuts .pair {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+@media (min-width: 1024px) {
+    .cuts {
+        padding-block: 112px 120px;
+    }
+    .cuts h2 {
+        font-size: 40px;
+    }
+    .cuts .duo {
+        grid-template-columns: 372fr clamp(72px, 7.4vw, 100px) 728fr;
+        margin-top: 56px;
+    }
+    .cuts h3 {
+        margin-bottom: 18px;
+        font-size: 32px;
+        line-height: 40px;
+    }
+    .cuts .duo > div:first-child {
+        display: flex;
+        flex-direction: column;
+    }
+    .cuts .gap {
+        height: auto;
+        margin: 58px 0 0;
+    }
+    .cuts .gap::before {
+        inset: 0 auto 0 50%;
+        border: 0;
+        border-left: 1px solid rgba(34, 42, 53, 0.32);
+    }
+    .cuts .gap svg {
+        rotate: none;
+    }
+    .cuts .uploads {
+        flex: 1;
+        aspect-ratio: auto;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: minmax(0, 7fr) minmax(0, 3fr);
+        gap: 10px;
+    }
+    .cuts .uploads img:first-child {
+        grid-row: 1;
+        grid-column: 1/3;
+    }
+    .cuts .uploads img {
+        height: 0;
+        min-height: 100%;
+    }
+}

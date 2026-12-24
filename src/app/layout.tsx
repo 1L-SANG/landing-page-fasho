@@ -40,7 +40,7 @@ const websiteJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Wearless — 쇼핑몰 촬영의 새로운 기준",
+  title: "Wearless | 의류쇼핑몰 전문 상세페이지 AI",
   description:
     "스튜디오, 모델, 조명 없이. 제품 사진만 찍으세요. 쇼핑몰 셀러를 위한 AI 서비스.",
   metadataBase: new URL(SITE_URL),
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
       }
     : undefined,
   openGraph: {
-    title: 'Wearless — 쇼핑몰 촬영의 새로운 기준',
+    title: 'Wearless | 의류쇼핑몰 전문 상세페이지 AI',
     description: '스튜디오, 모델, 조명 없이. 제품 사진만 찍으세요. 쇼핑몰 셀러를 위한 AI 서비스.',
     url: SITE_URL,
     siteName: 'Wearless',
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Wearless — 쇼핑몰 촬영의 새로운 기준',
+    title: 'Wearless | 의류쇼핑몰 전문 상세페이지 AI',
     description: '스튜디오, 모델, 조명 없이. 제품 사진만 찍으세요. 쇼핑몰 셀러를 위한 AI 서비스.',
     images: ['/og-image.jpg?v=black-250-medium-20260924'],
   },

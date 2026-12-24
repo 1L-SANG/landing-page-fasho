@@ -1,0 +1,119 @@
+.thumbnails {
+    position: relative;
+    z-index: 2;
+    padding: 72px 24px;
+    background: #fff;
+    border-top: 1px solid rgba(34, 42, 53, 0.08);
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: #18181b;
+    text-align: center;
+}
+.inner {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.thumbnails h2 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+}
+.thumbnails h2 span {
+    display: block;
+    white-space: nowrap;
+}
+.thumbnails h2 span:first-child {
+    color: #7d828b;
+}
+.thumbnails p {
+    margin-top: 14px;
+    line-height: 26px;
+    color: #4a4a4a;
+}
+.thumbnails ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 36px;
+}
+.thumbnails li {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    border-radius: 14px;
+    background: #f1f2f4;
+}
+.thumbnails img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5/6;
+    object-fit: cover;
+}
+/* 세 컷이 1.5초씩, 한 바퀴 4.5초 */
+.thumbnails img + img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    animation: showCut 4.5s step-end infinite var(--delay);
+    animation-play-state: paused;
+}
+.playing img + img {
+    animation-play-state: running;
+}
+@keyframes showCut {
+    0% {
+        opacity: 1;
+    }
+    33.333%,
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (min-width: 768px) {
+    .thumbnails {
+        padding-block: 88px;
+    }
+    .thumbnails h2 {
+        font-size: 36px;
+    }
+    .thumbnails ul {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 52px;
+    }
+    .thumbnails li {
+        border-radius: 20px;
+    }
+}
+@media (min-width: 1024px) {
+    .thumbnails {
+        padding-block: 112px 120px;
+    }
+    .thumbnails h2 {
+        font-size: 40px;
+    }
+    .thumbnails p {
+        margin-top: 18px;
+        font-size: 17px;
+        line-height: 28px;
+        letter-spacing: -0.02em;
+    }
+}
+@media (max-width: 359px) {
+    .thumbnails {
+        padding-inline: 20px;
+    }
+    .thumbnails h2 {
+        font-size: 25px;
+    }
+}
+/* 동작 줄이기: 첫 컷만 보인다 */
+@media (prefers-reduced-motion: reduce) {
+    .thumbnails img + img {
+        animation: none;
+    }
+}
