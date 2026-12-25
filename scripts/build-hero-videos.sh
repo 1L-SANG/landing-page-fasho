@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 주의(2026-12-25): 지금 올라가 있는 영상은 이 스크립트 결과가 아니라 따로 만든 재킷 영상이다. 실행하면 옛 편집본으로 덮어쓴다.
 # 목적: 휴대폰과 PC 첫 화면용 짧은 편집본을 원본 고화질 영상에서 함께 만든다.
 # 재료: video/wearless.mp4 (1920x1080, 30fps)
 # 출력: public/video/optimized/wearless-mobile.mp4 (1080x810, 무음)
