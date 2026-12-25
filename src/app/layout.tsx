@@ -95,7 +95,7 @@ export default function RootLayout({
         {/* 시작하기를 누르기 전에 앱 주소 연결(DNS, 보안 연결)을 미리 열어 첫 요청을 앞당긴다. */}
         <link rel="preconnect" href={APP_URL} />
         {/* 글꼴을 CSS보다 먼저 받기 시작해 기기 글꼴로 보이는 시간을 줄인다. globals.css의 주소와 같아야 한다. */}
-        <link rel="preload" href="/fonts/PretendardVariable-ks.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/WearlessSans.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
         <script

@@ -40,7 +40,7 @@ test('the page draws exactly the files in public/landing', () => {
 });
 
 // 글꼴 파일에는 KS X 1001 한글 2,350자만 들어 있다. 그 밖의 글자를 쓰면 그 글자만 다른 글꼴로 나온다.
-test('every Hangul syllable on the site is in the trimmed Pretendard file', () => {
+test('every Hangul syllable on the site is in the trimmed font file', () => {
     const decoder = new TextDecoder('euc-kr');
     const inFont = new Set();
     for (let lead = 0xb0; lead <= 0xc8; lead += 1) {

@@ -42,7 +42,7 @@
 .looks b {
     margin-top: 2px;
     font:
-        600 15px/22px Pretendard,
+        600 15px/22px 'Wearless Sans',
         sans-serif;
     letter-spacing: -0.02em;
 }
@@ -50,7 +50,7 @@
     margin-top: 6px;
     color: #4a4a4a;
     font:
-        400 14px/21px Pretendard,
+        400 14px/21px 'Wearless Sans',
         sans-serif;
     letter-spacing: -0.02em;
 }
@@ -68,7 +68,7 @@
 .looks .shirt em {
     font:
         400 24px/34px "Cal Sans",
-        Pretendard,
+        'Wearless Sans',
         sans-serif;
     text-transform: uppercase;
 }
@@ -77,7 +77,7 @@
 }
 .looks .slacks em {
     font:
-        500 15px/34px Pretendard,
+        500 15px/34px 'Wearless Sans',
         sans-serif;
     letter-spacing: 0.1em;
     text-transform: uppercase;
