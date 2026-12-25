@@ -38,3 +38,19 @@ test('the page draws exactly the files in public/landing', () => {
     const files = readdirSync(new URL('public/landing/', root), { recursive: true }).filter((path) => /\/[^.][^/]*\.\w+$/.test(path));
     assert.deepEqual([...drawn].sort(), files.sort());
 });
+
+// 글꼴 파일에는 KS X 1001 한글 2,350자만 들어 있다. 그 밖의 글자를 쓰면 그 글자만 다른 글꼴로 나온다.
+test('every Hangul syllable on the site is in the trimmed Pretendard file', () => {
+    const decoder = new TextDecoder('euc-kr');
+    const inFont = new Set();
+    for (let lead = 0xb0; lead <= 0xc8; lead += 1) {
+        for (let trail = 0xa1; trail <= 0xfe; trail += 1) inFont.add(decoder.decode(Uint8Array.of(lead, trail)));
+    }
+    assert.equal(inFont.size, 2350);
+    for (const folder of ['src/', 'content/']) {
+        for (const path of readdirSync(new URL(folder, root), { recursive: true }).filter((name) => /\.(tsx?|json|md)$/.test(name))) {
+            const missing = Array.from(read(folder + path)).filter((char) => /[가-힣]/.test(char) && !inFont.has(char));
+            assert.deepEqual(missing, [], folder + path);
+        }
+    }
+});
