@@ -39,10 +39,19 @@ const websiteJsonLd = {
   inLanguage: 'ko-KR',
 };
 
+const shareTitle = '웨어리스 | AI로 만드는 의류 상세페이지';
+const shareDescription = '옷 사진 몇 장만 준비하세요. 자연스럽고 다양한 모델컷부터 카피라이팅, 레이아웃, 상세페이지 디자인까지 wearless와 함께 빠르게 만들어보세요.';
+const shareImage = {
+  url: '/og-image.jpg?v=cardigan-shop-v2',
+  width: 1200,
+  height: 630,
+  type: 'image/jpeg',
+  alt: '웨어리스 | 의류 쇼핑몰을 위한 상세페이지 AI',
+};
+
 export const metadata: Metadata = {
   title: "Wearless | 의류쇼핑몰 전문 상세페이지 AI",
-  description:
-    "스튜디오, 모델, 조명 없이. 제품 사진만 찍으세요. 쇼핑몰 셀러를 위한 AI 서비스.",
+  description: shareDescription,
   metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: SITE_URL,
@@ -56,26 +65,19 @@ export const metadata: Metadata = {
       }
     : undefined,
   openGraph: {
-    title: 'Wearless | 의류쇼핑몰 전문 상세페이지 AI',
-    description: '스튜디오, 모델, 조명 없이. 제품 사진만 찍으세요. 쇼핑몰 셀러를 위한 AI 서비스.',
+    title: shareTitle,
+    description: shareDescription,
     url: SITE_URL,
     siteName: 'Wearless',
-    images: [
-      {
-        url: '/og-image.jpg?v=black-250-medium-20260924',
-        width: 1280,
-        height: 720,
-        alt: 'Wearless — 쇼핑몰 촬영의 새로운 기준',
-      },
-    ],
+    images: [shareImage],
     locale: 'ko_KR',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Wearless | 의류쇼핑몰 전문 상세페이지 AI',
-    description: '스튜디오, 모델, 조명 없이. 제품 사진만 찍으세요. 쇼핑몰 셀러를 위한 AI 서비스.',
-    images: ['/og-image.jpg?v=black-250-medium-20260924'],
+    title: shareTitle,
+    description: shareDescription,
+    images: [shareImage],
   },
   icons: {
     icon: [{ url: "/favicon.png?v=black-250-solid-white-20260924", type: "image/png" }],
