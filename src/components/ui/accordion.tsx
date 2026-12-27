@@ -14,6 +14,7 @@ interface AccordionItem {
     question: string;
     /** 배열이면 문단마다 <p>로 나눈다. 문자열 안의 '\n'은 줄바꿈으로 보이고, 이메일 주소는 mailto 링크가 된다. */
     answer: string | string[];
+    details?: { label: string; text: string };
     /** 답변 아래 별도 행에 놓는 문서 링크. http(s)로 시작하면 새 창으로 연다. */
     links?: AccordionLink[];
 }
@@ -121,6 +122,14 @@ const Accordion = ({ items, className, multiple = true }: AccordionProps) => {
                                                 {renderParagraph(paragraph)}
                                             </p>
                                         ))}
+                                        {item.details && (
+                                            <details>
+                                                <summary className="cursor-pointer py-2.5 font-medium text-[#1A1A1A]">
+                                                    {item.details.label}
+                                                </summary>
+                                                <p className="text-pretty">{item.details.text}</p>
+                                            </details>
+                                        )}
                                         {item.links && item.links.length > 0 && (
                                             <p className="flex flex-wrap gap-x-5">
                                                 {item.links.map((link) =>
