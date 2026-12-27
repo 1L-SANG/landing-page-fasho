@@ -40,7 +40,7 @@ const websiteJsonLd = {
 };
 
 const shareTitle = '웨어리스 | AI로 만드는 의류 상세페이지';
-const shareDescription = '옷 사진 몇 장만 준비하세요. 자연스럽고 다양한 모델컷부터 카피라이팅, 레이아웃, 상세페이지 디자인까지 wearless와 함께 빠르게 만들어보세요.';
+const shareDescription = '상세페이지 제작, 이제 wearless로 끝내세요.';
 const shareImage = {
   url: '/og-image.jpg?v=cardigan-shop-v2',
   width: 1200,
