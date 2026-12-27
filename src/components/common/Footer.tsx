@@ -60,7 +60,8 @@ const Footer = () => {
                         aria-label="법적 고지"
                         className="mb-2 grid grid-cols-2 justify-items-start gap-x-4 text-[14px] leading-[1.6] text-[#4A4A4A] md:flex md:flex-wrap md:gap-x-6 lg:mb-5"
                     >
-                        {documents.map((document) => (
+                        {/* 혜택 소식 수신 동의처럼 가입 화면에서만 여는 문서는 푸터에 두지 않는다. */}
+                        {documents.filter((document) => document.footer !== false).map((document) => (
                             <Link
                                 key={document.slug}
                                 href={document.path}

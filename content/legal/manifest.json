@@ -3,34 +3,49 @@
     "slug": "terms-seller",
     "app": "seller",
     "title": "Wearless 이용약관",
-    "version": "v1.6",
-    "effectiveDate": "2026-12-15",
+    "version": "v1.7",
+    "effectiveDate": "2026-12-31",
     "source": "10_wearless_terms_of_service_v1.md",
     "path": "/terms",
     "label": "이용약관",
+    "footer": true,
     "canonicalUrl": "https://wearless.kr/terms"
   },
   {
     "slug": "privacy-seller",
     "app": "seller",
     "title": "Wearless 개인정보 처리방침",
-    "version": "v1.3",
-    "effectiveDate": "2026-11-23",
+    "version": "v1.4",
+    "effectiveDate": "2026-12-31",
     "source": "11_wearless_privacy_policy_v1.md",
     "path": "/privacy",
     "label": "개인정보 처리방침",
+    "footer": true,
     "canonicalUrl": "https://wearless.kr/privacy"
   },
   {
     "slug": "refund",
     "app": "seller",
     "title": "Wearless 환불 정책",
-    "version": "v1.3",
-    "effectiveDate": "2026-11-23",
+    "version": "v1.4",
+    "effectiveDate": "2026-12-31",
     "source": "12_wearless_refund_policy_v1.md",
     "path": "/refund",
     "label": "환불 정책",
+    "footer": true,
     "canonicalUrl": "https://wearless.kr/refund"
+  },
+  {
+    "slug": "marketing-seller",
+    "app": "seller",
+    "title": "Wearless 혜택 소식 수신 동의",
+    "version": "v1.0",
+    "effectiveDate": "2026-12-31",
+    "source": "13_wearless_marketing_consent_v1.md",
+    "path": "/marketing",
+    "label": "혜택 소식 수신 동의",
+    "footer": false,
+    "canonicalUrl": "https://wearless.kr/marketing"
   },
   {
     "slug": "seller-license-terms",
@@ -41,6 +56,7 @@
     "source": "05_facemarket_seller_license_terms_v1.md",
     "path": "/model-license-terms",
     "label": "모델 라이선스 이용조건",
+    "footer": true,
     "canonicalUrl": "https://wearless.kr/model-license-terms"
   }
 ]
