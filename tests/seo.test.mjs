@@ -61,6 +61,17 @@ test('each page declares its www canonical and Open Graph URL', () => {
     }
 });
 
+test('only the spare Vercel host permanently redirects to www with the same path', () => {
+    const { redirects } = JSON.parse(readBuild('routes-manifest.json'));
+    const hostRedirects = redirects.filter((redirect) => redirect.has?.some(({ type }) => type === 'host'));
+
+    assert.equal(hostRedirects.length, 1);
+    assert.deepEqual(hostRedirects[0].has, [{ type: 'host', value: 'landing-page-fasho.vercel.app' }]);
+    assert.equal(hostRedirects[0].source, '/:path*');
+    assert.equal(hostRedirects[0].destination, `${siteUrl}/:path*`);
+    assert.equal(hostRedirects[0].statusCode, 308);
+});
+
 test('verification meta tags are omitted for empty codes', () => {
     const site = read('src/lib/site.ts');
     for (const [constant, name] of [
