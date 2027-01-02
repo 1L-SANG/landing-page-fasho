@@ -9,9 +9,6 @@ import { APP_URL } from '@/lib/app-url';
 import { handleAppLinkClick, handleAppLinkKeyDown } from '@/lib/landing-handoff';
 import styles from './hero-section.module.css';
 
-// 가운데는 마크가 작은 teenz를 두고 양옆 로고 아래에 깐다. 글자가 원 끝까지 차는 EKO·O.A.C.는 가려지지 않는다.
-const PROOF_LOGOS = ['/eko-logo.png', '/teenz-logo.png', '/oac-logo.png'];
-
 // 한쪽에 종이 두 장씩. 왼쪽 벽은 첫 장이 가운데에 가깝다. 세로 화면에서는 벽마다 첫 장만 보인다.
 const LEFT_PAPERS = [
     { src: '/landing/wall/l1.webp', height: 4726 },
@@ -126,27 +123,20 @@ const HeroSection = () => {
                 </div>
 
                 <div className={styles.proof}>
-                    <span className="sr-only">브랜드 100개사 평균 만족도 5점 만점에 4.9점</span>
-                    <div className={styles.marks} aria-hidden="true">
-                        <div className={styles.who}>
-                            {PROOF_LOGOS.map((logo) => (
-                                <Image key={logo} src={logo} alt="" width={36} height={36} />
-                            ))}
-                        </div>
-                        <div className={styles.stars}>
-                            {[0, 1, 2, 3].map((star) => (
-                                <Star key={star} size={18} strokeWidth={0} className="fill-[#FFB800]" />
-                            ))}
-                            <span className="relative size-[18px]">
-                                <Star size={18} strokeWidth={0} className="fill-[#E3E3E3]" />
-                                <span className="absolute inset-y-0 left-0 w-[90%] overflow-hidden">
-                                    <Star size={18} strokeWidth={0} className="max-w-none fill-[#FFB800]" />
-                                </span>
-                            </span>
-                        </div>
-                    </div>
-                    <p aria-hidden="true">
-                        브랜드 100개사 평균 만족도 <b>4.9</b>/5
+                    <p>
+                        <span className="sr-only">브랜드 100개사 평균 만족도 5점 만점에 4.9점</span>
+                        <b aria-hidden="true">
+                            <Star strokeWidth={0} />
+                            4.9
+                        </b>
+                        <span aria-hidden="true">브랜드 100개사 만족도</span>
+                    </p>
+                    <p>
+                        <span className="sr-only">지금까지 생성된 이미지 12,000장 이상</span>
+                        <b aria-hidden="true">
+                            12,000+<small>장</small>
+                        </b>
+                        <span aria-hidden="true">지금까지 생성된 이미지</span>
                     </p>
                 </div>
             </div>
